@@ -10,6 +10,15 @@ An intelligent, retrieval-grounded **AI Placement Assistant** built to help cand
 
 ---
 
+## 🌐 Live Demo Links
+
+* **🖥️ Live Web Application (Netlify)**: [https://skillbridge-pujith.netlify.app](https://skillbridge-pujith.netlify.app)
+* **⚡ Live Backend API (Render)**: [https://skillbridge-2p59.onrender.com](https://skillbridge-2p59.onrender.com)
+  * **API Health Check**: [https://skillbridge-2p59.onrender.com/api/health](https://skillbridge-2p59.onrender.com/api/health)
+  * **Swagger API Documentation**: [https://skillbridge-2p59.onrender.com/docs](https://skillbridge-2p59.onrender.com/docs)
+
+---
+
 ## 📌 Problem Statement
 
 Students and job seekers frequently apply to open positions without a clear understanding of:
@@ -44,7 +53,7 @@ Existing resume scanners generate generic keyword scores without contextual reas
                        ( 300-Token Chunks )
                                   │
                                   ▼
-               [ Embeddings: all-MiniLM-L6-v2 (384-dim) ]
+               [ Embeddings: fastembed ONNX (384-dim) ]
                                   │
                                   ▼
                [ Endee Serverless Vector Database ]
@@ -71,7 +80,7 @@ Existing resume scanners generate generic keyword scores without contextual reas
 | **Backend** | FastAPI, Uvicorn, Python 3.12 |
 | **Vector Database** | Endee Serverless Vector DB (INT8, Cosine, HNSW) |
 | **LLM Provider** | Groq API (`openai/gpt-oss-120b`, `qwen/qwen3.6-27b`, `groq/compound`) |
-| **Embeddings** | Local `sentence-transformers` (`all-MiniLM-L6-v2`, 384-dim) |
+| **Embeddings** | `fastembed` (ONNX Runtime, 384-dim, low-memory) |
 | **PDF Extraction** | `pdfplumber` |
 | **Database** | MongoDB / Supabase / Local Persistent Store |
 
@@ -136,6 +145,7 @@ Open **[http://localhost:3007](http://localhost:3007)** (or **http://localhost:3
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
+| `GET` | `/` | Root API welcome probe |
 | `GET` | `/api/health` | Health probe verifying Vector Store, Database, and Groq API status |
 | `POST` | `/api/analyze` | Multipart upload for Resume PDF / text + Job Description |
 | `POST` | `/api/analyze-text` | JSON payload for text resume analysis |
