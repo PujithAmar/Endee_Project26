@@ -156,12 +156,20 @@ class AnalysisRecord(BaseModel):
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 
-# =========================================================
-#                     Routes
-# =========================================================
+@app.get("/")
+async def root_welcome():
+    return {
+        "app": "SkillBridge AI Placement Assistant API",
+        "status": "online",
+        "health": "/api/health",
+        "docs": "/docs",
+    }
+
+
 @api_router.get("/")
 async def root():
     return {"app": "SkillBridge", "status": "ok"}
+
 
 
 @api_router.get("/health")
