@@ -45,6 +45,33 @@ Existing resume scanners generate generic keyword scores without contextual reas
 
 ## 🏗️ System Architecture
 
+![SkillBridge Repository Architecture Diagram](docs/architecture-diagram.png)
+
+### 🔍 Architecture Breakdown
+
+The system is organized into four distinct layers connecting the candidate UI to the RAG backend and external AI/vector services:
+
+1. **Candidate Experience (`frontend/src/`)**
+   - **Resume Analyzer (`Analyzer.jsx`)**: Accepts candidate resumes (PDF upload or raw text via `ResumeUpload.jsx`) alongside the target job description (`JobDescriptionInput.jsx`), and renders the match report and animated `ScoreRing.jsx`.
+   - **Profile Chat (`Chat.jsx`)**: Enables interactive, session-grounded Q&A about the candidate's profile.
+   - **Analysis History (`History.jsx`)**: Displays and reloads past resume evaluation reports.
+   - **API Client (`api.js`)**: Centralizes all HTTP calls from the React frontend to the FastAPI backend.
+
+2. **API & Sessions (`backend/server.py`)**
+   - Exposes REST endpoints (`/api/analyze`, `/api/analyze-text`, `/api/chat`, `/api/history`, `/api/health`).
+   - Persists analysis reports and chat transcripts to the configured database store (`MongoDB` or local fallback) and handles history retrieval/deletion.
+
+3. **Retrieval & Analysis (`backend/`)**
+   - **RAG Orchestration (`rag_pipeline.py`)**: Coordinates end-to-end document ingestion, retrieval, and prompt construction for both resume analysis and profile chat.
+   - **PDF Extraction & Chunking (`pdf_parser.py`)**: Extracts text from uploaded PDFs and splits resumes/job descriptions into overlapping chunks.
+   - **Text Embeddings (`embeddings.py`)**: Generates normalized 384-dimensional vector embeddings using `fastembed` (ONNX Runtime) with `sentence-transformers` fallback.
+   - **Vector Store Wrapper (`vector_store.py`)**: Manages session-scoped vector upserts and similarity queries.
+   - **Analysis & Chat Generation (`llm_service.py`)**: Formats grounded prompts and parses structured JSON reports and chat answers.
+
+4. **External Services**
+   - **Endee Vector Database**: Stores and indexes 384-dim embeddings (HNSW + cosine similarity) for fast semantic retrieval.
+   - **Groq LLM API**: Runs high-speed inference (`openai/gpt-oss-120b`, `qwen/qwen3.6-27b`, `groq/compound`) to generate match scores, skill gaps, improvement suggestions, interview questions, and chat responses.
+
 ```
 [ Candidate Resume (PDF / Text) ]       [ Job Description (Text) ]
                 │                                    │
